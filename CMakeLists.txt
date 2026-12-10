@@ -73,13 +73,20 @@ endif ()
 
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_DEBUG OFF)
+if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+	set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
+endif ()
 
 set(Boost_USE_STATIC_LIBS ON)
 
 
 # ---- Dependencies ----
 
-add_subdirectory("extern/CommonLibSSE" CommonLibSSE)
+if (DEFINED ENBHELPER_COMMONLIB_ROOT AND NOT "${ENBHELPER_COMMONLIB_ROOT}" STREQUAL "")
+	add_subdirectory("${ENBHELPER_COMMONLIB_ROOT}" CommonLibSSE)
+else ()
+	add_subdirectory("extern/CommonLibSSE" CommonLibSSE)
+endif ()
 
 find_package(spdlog REQUIRED CONFIG)
 
@@ -121,7 +128,7 @@ add_library(
 target_compile_features(
 	${PROJECT_NAME}
 	PRIVATE
-		cxx_std_20
+		cxx_std_23
 )
 
 target_include_directories(
@@ -174,17 +181,18 @@ if (MSVC)
 			/external:W0
 
 			/W4	# Warning level
-			/WX	# Warning level (warnings are errors)
 
 			"$<$<CONFIG:DEBUG>:>"
 			"$<$<CONFIG:RELEASE>:/Zc:inline;/JMC-;/Ob3>"
 	)
+	if (NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+		target_compile_options(${PROJECT_NAME} PRIVATE /WX)
+		target_link_options(${PROJECT_NAME} PRIVATE /WX)
+	endif ()
 
 	target_link_options(
 		${PROJECT_NAME}
 		PRIVATE
-			/WX	# Treat Linker Warnings as Errors
-
 			"$<$<CONFIG:DEBUG>:/INCREMENTAL;/OPT:NOREF;/OPT:NOICF>"
 			"$<$<CONFIG:RELEASE>:/INCREMENTAL:NO;/OPT:REF;/OPT:ICF;/DEBUG:FULL>"
 	)
