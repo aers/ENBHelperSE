@@ -2,16 +2,16 @@
 
 extern "C" DLLEXPORT constinit auto SKSEPlugin_Version = []() {
 	SKSE::PluginVersionData v{};
-	v.pluginVersion = Version::MAJOR;
-	v.PluginName(Version::NAME);
+	v.PluginVersion({ Version::MAJOR, Version::MINOR, Version::PATCH, 0 });
+	v.PluginName(Version::PROJECT);
 	v.AuthorName("aers"sv);
-	v.CompatibleVersions({ SKSE::RUNTIME_LATEST });
-	v.UsesAddressLibrary(true);
-	v.UsesStructsPost629(true);
+	v.CompatibleVersions({ SKSE::RUNTIME_SSE_LATEST });
+	v.UsesAddressLibrary();
+	v.UsesUpdatedStructs();
 	return v;
 }();
 
-extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
+extern "C" DLLEXPORT bool __cdecl SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 {
 #ifndef NDEBUG
 	auto sink = std::make_shared<spdlog::sinks::msvc_sink_mt>();
@@ -38,9 +38,9 @@ extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_s
 	spdlog::set_default_logger(std::move(log));
 	spdlog::set_pattern("%g(%#): [%^%l%$] %v"s);
 
-	logger::info(FMT_STRING("{} v{}"), Version::PROJECT, Version::NAME);
+	logger::info("{} v{}", Version::PROJECT, Version::NAME);
 	
-	SKSE::Init(a_skse);
+	SKSE::Init(a_skse, false);
 
 	isLoaded = true;
 	

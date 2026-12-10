@@ -58,9 +58,12 @@ extern "C" DLLEXPORT bool GetTime(float& time)
 extern "C" DLLEXPORT bool GetCurrentLocationID(std::uint32_t& locationFormID)
 {
 	const auto playerPtr = RE::PlayerCharacter::GetSingleton();
-	if (playerPtr && playerPtr->currentLocation) {
-		locationFormID = playerPtr->currentLocation->formID;
-		return true;
+	if (playerPtr) {
+		const auto* loc = playerPtr->GetPlayerRuntimeData().currentLocation;
+		if (loc) {
+			locationFormID = loc->formID;
+			return true;
+		}
 	}
 	return false;
 }
